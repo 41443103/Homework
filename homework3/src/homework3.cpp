@@ -6,13 +6,10 @@ struct Term {
     int exp;
     Term(int c = 0, int e = 0) : coef(c), exp(e) {}
 };
-
 template <class T>
 class Chain;
-
 template <class T>
 class ChainIterator;
-
 template <class T>
 class ChainNode {
     friend class Chain<T>;
@@ -20,11 +17,8 @@ class ChainNode {
 public:
     T data;
     ChainNode<T>* link;
-
     ChainNode(const T& d = T(), ChainNode<T>* l = nullptr) : data(d), link(l) {}
 };
-
-// 簡化版可用空間串列 (Available-Space List)
 template <class T>
 class AvailableList {
 private:
@@ -41,13 +35,11 @@ public:
         }
         return new ChainNode<T>(d, l);
     }
-
     static void ReturnNode(ChainNode<T>* node) {
         if (node == nullptr) return;
         node->link = avail;
         avail = node;
     }
-
     static void ClearPool() {
         while (avail != nullptr) {
             ChainNode<T>* next = avail->link;
@@ -56,55 +48,44 @@ public:
         }
     }
 };
-
 template <class T>
 ChainNode<T>* AvailableList<T>::avail = nullptr;
-
 template <class T>
 class ChainIterator {
 private:
     ChainNode<T>* current;
     ChainNode<T>* header;
-
 public:
     ChainIterator(ChainNode<T>* curr = nullptr, ChainNode<T>* hdr = nullptr)
         : current(curr), header(hdr) {}
-
     T& operator*() const {
         return current->data;
     }
-
     T* operator->() const {
         return &(current->data);
     }
-
     ChainIterator& operator++() {
         if (current != nullptr) {
             current = current->link;
         }
         return *this;
     }
-
     ChainIterator operator++(int) {
         ChainIterator temp = *this;
         ++(*this);
         return temp;
     }
-
     bool operator==(const ChainIterator& rhs) const {
         return current == rhs.current;
     }
-
     bool operator!=(const ChainIterator& rhs) const {
         return current != rhs.current;
     }
 };
-
 template <class T>
 class Chain {
 public:
     typedef ChainIterator<T> iterator;
-
 protected:
     ChainNode<T>* header;
 public:
@@ -112,7 +93,6 @@ public:
         header = AvailableList<T>::GetNode(T(), nullptr);
         header->link = header;
     }
-
     Chain(const Chain<T>& other) {
         header = AvailableList<T>::GetNode(T(), nullptr);
         header->link = header;
@@ -123,13 +103,11 @@ public:
             tail = newNode;
         }
     }
-
     virtual ~Chain() {
         Clear();
         AvailableList<T>::ReturnNode(header);
         header = nullptr;
     }
-
     Chain<T>& operator=(const Chain<T>& other) {
         if (this != &other) {
             Clear();
@@ -142,19 +120,15 @@ public:
         }
         return *this;
     }
-
-    iterator Begin() const {
+    terator Begin() const {
         return iterator(header->link, header);
     }
-
     iterator End() const {
         return iterator(header, header);
     }
-
     bool IsEmpty() const {
         return header->link == header;
     }
-
     void Clear() {
         if (header == nullptr) return;
         ChainNode<T>* curr = header->link;
@@ -165,7 +139,6 @@ public:
         }
         header->link = header;
     }
-
     void PushBack(const T& val) {
         ChainNode<T>* tail = header;
         while (tail->link != header) {
@@ -173,7 +146,6 @@ public:
         }
         tail->link = AvailableList<T>::GetNode(val, header);
     }
-
     void InsertTermSorted(int coef, int exp) {
         if (coef == 0) return;
 
@@ -184,7 +156,6 @@ public:
             prev = curr;
             curr = curr->link;
         }
-
         if (curr != header && curr->data.exp == exp) {
             curr->data.coef += coef;
             if (curr->data.coef == 0) {
@@ -197,48 +168,37 @@ public:
         }
     }
 };
-
 class Polynomial {
     friend istream& operator>>(istream& is, Polynomial& x);
     friend ostream& operator<<(ostream& os, const Polynomial& x);
-
 public:
     typedef Chain<Term>::iterator iterator;
-
 private:
     Chain<Term> poly;
-
 public:
     Polynomial() {}
-
     Polynomial(const Polynomial& a) : poly(a.poly) {}
-
     const Polynomial& operator=(const Polynomial& a) const {
         if (this != &a) {
             const_cast<Polynomial*>(this)->poly = a.poly;
         }
         return *this;
     }
-
     ~Polynomial() {
         poly.Clear();
     }
-
     iterator Begin() const {
         return poly.Begin();
     }
-
     iterator End() const {
         return poly.End();
     }
-
     Polynomial operator+(const Polynomial& b) const {
         Polynomial result;
         iterator itA = poly.Begin();
         iterator endA = poly.End();
         iterator itB = b.Begin();
         iterator endB = b.End();
-
         while (itA != endA && itB != endB) {
             if (itA->exp > itB->exp) {
                 result.poly.PushBack(*itA);
@@ -261,7 +221,6 @@ public:
             result.poly.PushBack(*itA);
             ++itA;
         }
-
         while (itB != endB) {
             result.poly.PushBack(*itB);
             ++itB;
@@ -293,16 +252,20 @@ public:
                 ++itB;
             }
         }
+
         while (itA != endA) {
             result.poly.PushBack(*itA);
             ++itA;
         }
+
         while (itB != endB) {
             result.poly.PushBack(Term(-itB->coef, itB->exp));
             ++itB;
         }
+
         return result;
     }
+
     Polynomial operator*(const Polynomial& b) const {
         Polynomial result;
         for (iterator itA = poly.Begin(); itA != poly.End(); ++itA) {
@@ -333,6 +296,7 @@ public:
         return result;
     }
 };
+
 istream& operator>>(istream& is, Polynomial& x) {
     x.poly.Clear();
     int n = 0;
@@ -350,6 +314,7 @@ istream& operator>>(istream& is, Polynomial& x) {
     }
     return is;
 }
+
 ostream& operator<<(ostream& os, const Polynomial& x) {
     bool hasTerm = false;
     bool first = true;
@@ -368,6 +333,7 @@ ostream& operator<<(ostream& os, const Polynomial& x) {
     }
     return os;
 }
+
 int main() {
     Polynomial p1, p2;
     cout << "輸入第一個多項式數量n後依序輸入cx^e: ";
@@ -386,6 +352,7 @@ int main() {
     cin >> val;
     cout << "p1=" << p1.Evaluate(val) << endl;
     cout << "p2=" << p2.Evaluate(val) << endl;
+
     AvailableList<Term>::ClearPool();
     return 0;
 }
