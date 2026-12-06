@@ -218,6 +218,7 @@ public:
     iterator End() const {
         return poly.End();
     }
+//相加  
     Polynomial operator+(const Polynomial& b) const {
         Polynomial result;
         iterator itA = poly.Begin();
@@ -252,6 +253,7 @@ public:
         }
         return result;
     }
+//相減
     Polynomial operator-(const Polynomial& b) const {
         Polynomial result;
         iterator itA = poly.Begin();
@@ -277,12 +279,10 @@ public:
                 ++itB;
             }
         }
-
         while (itA != endA) {
             result.poly.PushBack(*itA);
             ++itA;
         }
-
         while (itB != endB) {
             result.poly.PushBack(Term(-itB->coef, itB->exp));
             ++itB;
@@ -290,7 +290,7 @@ public:
 
         return result;
     }
-
+//相乘
     Polynomial operator*(const Polynomial& b) const {
         Polynomial result;
         for (iterator itA = poly.Begin(); itA != poly.End(); ++itA) {
